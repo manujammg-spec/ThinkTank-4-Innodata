@@ -1,0 +1,4 @@
+PyMuPDF
+numpy
+lxml
+rapidocr-onnxruntime
