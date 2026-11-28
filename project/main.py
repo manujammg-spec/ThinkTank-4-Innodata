@@ -1,11 +1,14 @@
 import re
 import unicodedata
+from difflib import SequenceMatcher
 from pathlib import Path
 from typing import Optional
 
 import fitz
 import numpy as np
 from lxml import etree
+from pptx import Presentation
+from pptx.enum.shapes import MSO_SHAPE_TYPE
 from rapidocr_onnxruntime import RapidOCR
 
 ocr_engine = RapidOCR()
@@ -15,6 +18,9 @@ RE_SECTION = re.compile(
 )
 RE_EQUATION_NUM = re.compile(r"\((\d+\.\d+)\)\s*$")
 RE_CAPTION = re.compile(r"^(Figure|Table)\s+\d+[:.]", re.IGNORECASE)
+WORD_PATTERN = re.compile(r"[^\W_]+(?:['’][^\W_]+)*", re.UNICODE)
+SENTENCE_BOUNDARY = re.compile(r"(?<=[.!?])\s+")
+MIN_CORRECTION_CONFIDENCE = 0.86
 
 
 def clean_text(text: str) -> str:
@@ -193,6 +199,284 @@ def _is_section_heading(text: str, block: dict) -> Optional[re.Match]:
     if not block["is_bold"] and block["font_size"] < 6.5:
         return None
     return match
+
+
+def _word_matches(text: str) -> list:
+    return list(WORD_PATTERN.finditer(text))
+
+
+def _pdf_source_units(document_xml_path: Path) -> list:
+    root = etree.parse(str(document_xml_path))
+    units = []
+    nodes = root.xpath(
+        "//*[self::p or self::reference or self::figcaption or "
+        "self::h1 or self::h2 or self::h3 or self::h4 or self::h5 or self::h6]"
+    )
+    for node in nodes:
+        text = clean_text(" ".join(node.itertext()))
+        if not text:
+            continue
+        page = node.get("page")
+        candidates = [text]
+        candidates.extend(SENTENCE_BOUNDARY.split(text))
+        candidates.extend(
+            re.split(r"(?<=[,:;])\s+|\s+(?:and|but)\s+", text)
+        )
+        for candidate in candidates:
+            words = _word_matches(candidate)
+            if len(words) >= 5:
+                units.append(
+                    (candidate, page, words, [word.group().casefold() for word in words])
+                )
+    return units
+
+
+def _best_pdf_match(text: str, source_units: list) -> tuple:
+    target_words = _word_matches(text)
+    if len(target_words) < 5:
+        return text, 0.0, None
+
+    target_tokens = [match.group().casefold() for match in target_words]
+    best_tokens = target_tokens
+    best_score = 0.0
+    best_page = None
+    target_positions = {}
+    for index, token in enumerate(target_tokens):
+        target_positions.setdefault(token, []).append(index)
+    minimum_shared_words = max(3, round(len(target_positions) * 0.4))
+
+    for _, page, source_words, source_tokens in source_units:
+        shared_tokens = target_positions.keys() & set(source_tokens)
+        if len(shared_tokens) < minimum_shared_words:
+            continue
+        minimum_size = max(1, len(target_tokens) - 2)
+        maximum_size = min(len(source_tokens), len(target_tokens) + 2)
+        if maximum_size < minimum_size:
+            continue
+
+        token_positions = {}
+        for index, token in enumerate(source_tokens):
+            if token in shared_tokens:
+                token_positions.setdefault(token, []).append(index)
+        anchors = sorted(
+            shared_tokens,
+            key=lambda token: len(token_positions[token]),
+        )[:3]
+        starts = set()
+        for anchor in anchors:
+            for target_index in target_positions[anchor]:
+                for source_index in token_positions[anchor]:
+                    for offset in range(-2, 3):
+                        starts.add(source_index - target_index + offset)
+
+        for start in starts:
+            if start < 0:
+                continue
+            for size in range(minimum_size, maximum_size + 1):
+                end = start + size
+                if end > len(source_tokens):
+                    continue
+                candidate_tokens = source_tokens[start:end]
+                score = SequenceMatcher(
+                    None, target_tokens, candidate_tokens, autojunk=False
+                ).ratio()
+                if score > best_score:
+                    best_tokens = [
+                        word.group() for word in source_words[start:end]
+                    ]
+                    best_score = score
+                    best_page = page
+
+    if best_score < MIN_CORRECTION_CONFIDENCE:
+        return text, best_score, best_page
+
+    return (
+        _apply_word_corrections(text, " ".join(best_tokens), best_score),
+        best_score,
+        best_page,
+    )
+
+
+def _apply_word_corrections(original: str, source: str, confidence: float) -> str:
+    original_words = _word_matches(original)
+    source_words = _word_matches(source)
+    original_tokens = [match.group().casefold() for match in original_words]
+    source_tokens = [match.group().casefold() for match in source_words]
+    matcher = SequenceMatcher(
+        None, original_tokens, source_tokens, autojunk=False
+    )
+    edits = []
+    allow_insertions = confidence >= 0.93 and not re.search(
+        r"(?:https?://|www\.)", original, re.IGNORECASE
+    )
+
+    for operation, old_start, old_end, new_start, new_end in matcher.get_opcodes():
+        if operation == "insert":
+            if not allow_insertions:
+                continue
+            inserted_words = source_words[new_start:new_end]
+            if any(
+                re.search(r"[A-Za-z]", word.group())
+                and re.search(r"\d", word.group())
+                for word in inserted_words
+            ):
+                continue
+            insertion = " ".join(
+                match.group() for match in inserted_words
+            )
+            if old_start < len(original_words):
+                position = original_words[old_start].start()
+                insertion = f"{insertion} "
+            else:
+                position = original_words[-1].end()
+                insertion = f" {insertion}"
+            edits.append((position, position, insertion))
+            continue
+
+        if operation != "replace" or old_end - old_start != new_end - new_start:
+            continue
+
+        for original_word, source_word in zip(
+            original_words[old_start:old_end],
+            source_words[new_start:new_end],
+        ):
+            original_token = original_word.group()
+            source_token = source_word.group()
+            if (
+                original_token.casefold() == source_token.casefold()
+                or (re.search(r"[A-Za-z]", original_token) and
+                    re.search(r"\d", original_token))
+                or (re.search(r"[A-Za-z]", source_token) and
+                    re.search(r"\d", source_token))
+            ):
+                continue
+            edits.append(
+                (original_word.start(), original_word.end(), source_token)
+            )
+
+    corrected = original
+    for char_start, char_end, replacement in reversed(edits):
+        corrected = (
+            corrected[:char_start] + replacement + corrected[char_end:]
+        )
+    return corrected
+
+
+def _set_paragraph_text_preserving_runs(paragraph, new_text: str) -> bool:
+    runs = list(paragraph.runs)
+    old_text = "".join(run.text for run in runs)
+    if not runs or old_text != paragraph.text:
+        return False
+    if len(runs) == 1:
+        runs[0].text = new_text
+        return True
+
+    run_ranges = []
+    offset = 0
+    for run in runs:
+        run_ranges.append((offset, offset + len(run.text)))
+        offset += len(run.text)
+
+    def run_for_position(position: int) -> int:
+        for index, (start, end) in enumerate(run_ranges):
+            if start <= position < end:
+                return index
+        return len(runs) - 1
+
+    output_by_run = ["" for _ in runs]
+    matcher = SequenceMatcher(None, old_text, new_text, autojunk=False)
+    for operation, old_start, old_end, new_start, new_end in matcher.get_opcodes():
+        if operation == "equal":
+            for offset in range(old_end - old_start):
+                run_index = run_for_position(old_start + offset)
+                output_by_run[run_index] += new_text[new_start + offset]
+        elif operation in {"replace", "insert"}:
+            run_index = run_for_position(old_start)
+            output_by_run[run_index] += new_text[new_start:new_end]
+
+    for run, text in zip(runs, output_by_run):
+        run.text = text
+    return "".join(run.text for run in runs) == new_text
+
+
+def _iter_paragraphs(shapes):
+    for shape in shapes:
+        if shape.shape_type == MSO_SHAPE_TYPE.GROUP:
+            yield from _iter_paragraphs(shape.shapes)
+            continue
+
+        if shape.has_text_frame:
+            for index, paragraph in enumerate(shape.text_frame.paragraphs):
+                yield str(shape.shape_id), index, paragraph
+
+        if shape.has_table:
+            for row_index, row in enumerate(shape.table.rows):
+                for column_index, cell in enumerate(row.cells):
+                    shape_id = f"{shape.shape_id}-table-{row_index}-{column_index}"
+                    for index, paragraph in enumerate(cell.text_frame.paragraphs):
+                        yield shape_id, index, paragraph
+
+
+def correct_presentation(
+    pdf_xml_path: Path,
+    presentation_path: Path,
+    output_presentation_path: Path,
+    corrections_xml_path: Path,
+) -> int:
+    """Apply high-confidence text corrections supported by the PDF extraction."""
+    source_units = _pdf_source_units(pdf_xml_path)
+    presentation = Presentation(str(presentation_path))
+    report = etree.Element(
+        "correction_report",
+        source_pdf_xml=pdf_xml_path.name,
+        source_presentation=presentation_path.name,
+        corrected_presentation=output_presentation_path.name,
+        minimum_confidence=str(MIN_CORRECTION_CONFIDENCE),
+    )
+    changes = etree.SubElement(report, "changes")
+    applied_count = 0
+
+    for slide_number, slide in enumerate(presentation.slides, start=1):
+        for shape_id, paragraph_index, paragraph in _iter_paragraphs(slide.shapes):
+            original = paragraph.text.strip()
+            if not original or not original.isascii():
+                continue
+
+            corrected, confidence, source_page = _best_pdf_match(
+                original, source_units
+            )
+            if corrected == original:
+                continue
+            if not _set_paragraph_text_preserving_runs(paragraph, corrected):
+                continue
+
+            attributes = {
+                "slide": str(slide_number),
+                "shape_id": shape_id,
+                "paragraph_index": str(paragraph_index),
+                "confidence": f"{confidence:.3f}",
+                "status": "applied",
+            }
+            if source_page:
+                attributes["source_page"] = source_page
+            change = etree.SubElement(changes, "change", **attributes)
+            etree.SubElement(change, "original_text").text = original
+            etree.SubElement(change, "corrected_text").text = corrected
+            applied_count += 1
+
+    changes.set("count", str(applied_count))
+    output_presentation_path.parent.mkdir(parents=True, exist_ok=True)
+    presentation.save(str(output_presentation_path))
+
+    corrections_xml_path.parent.mkdir(parents=True, exist_ok=True)
+    etree.ElementTree(report).write(
+        str(corrections_xml_path),
+        encoding="utf-8",
+        xml_declaration=True,
+        pretty_print=True,
+    )
+    etree.parse(str(corrections_xml_path))
+    return applied_count
 
 
 def build_xml_from_pdf(pdf_path: Path, output_xml_path: Path) -> None:
@@ -384,15 +668,54 @@ def build_xml_from_pdf(pdf_path: Path, output_xml_path: Path) -> None:
 
 
 def process_phase_directory(input_dir: str, output_dir: str) -> None:
-    """Batch process all PDFs in input_dir into output_dir."""
+    """Convert each PDF and its matching error presentation into outputs."""
     in_path = Path(input_dir)
     out_path = Path(output_dir)
+    pdf_files = sorted(in_path.glob("*.pdf"))
+    if not pdf_files:
+        raise FileNotFoundError(f"No PDF files found in {in_path}")
 
-    for pdf_file in sorted(in_path.glob("*.pdf")):
+    presentations = sorted(in_path.glob("*.pptx"))
+    if not presentations:
+        raise FileNotFoundError(f"No PowerPoint files found in {in_path}")
+
+    for pdf_file in pdf_files:
+        matching_presentations = [
+            path
+            for path in presentations
+            if re.sub(r"_errors$", "", path.stem, flags=re.IGNORECASE).casefold()
+            == pdf_file.stem.casefold()
+        ]
+        if len(matching_presentations) != 1:
+            raise FileNotFoundError(
+                f"Expected one matching PowerPoint for {pdf_file.name}; "
+                f"found {len(matching_presentations)}"
+            )
+
         stem = pdf_file.stem
-        out_name = (
-            stem.replace("input", "output") + ".xml"
-            if stem.startswith("input")
-            else f"{stem}.xml"
+        output_xml_path = out_path / f"{stem}.xml"
+        corrections_xml_path = out_path / f"{stem}_corrections.xml"
+        output_presentation_path = out_path / f"{stem}_corrected.pptx"
+        build_xml_from_pdf(pdf_file, output_xml_path)
+        changes = correct_presentation(
+            output_xml_path,
+            matching_presentations[0],
+            output_presentation_path,
+            corrections_xml_path,
         )
-        build_xml_from_pdf(pdf_file, out_path / out_name)
+        print(f"Generated document XML: {output_xml_path}")
+        print(f"Generated correction XML: {corrections_xml_path}")
+        print(f"Generated corrected presentation: {output_presentation_path}")
+        print(f"Applied {changes} high-confidence text corrections")
+
+
+def main() -> None:
+    project_dir = Path(__file__).resolve().parent
+    repository_dir = project_dir.parent
+    input_dir = repository_dir / "phase-1" / "input"
+    output_dir = repository_dir / "phase-1" / "output"
+    process_phase_directory(str(input_dir), str(output_dir))
+
+
+if __name__ == "__main__":
+    main()
