@@ -1,0 +1,37 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<correction_report source_pdf_xml="20239005532129.xml" source_presentation="20239005532129_errors.pptx" corrected_presentation="20239005532129_corrected.pptx" minimum_confidence="0.86">
+  <changes count="8">
+    <change slide="4" shape_id="4" paragraph_index="0" confidence="0.957" status="applied" source_page="1">
+      <original_text>The Whale Optimization Algorithm is a brand new bio optimization algorithm.</original_text>
+      <corrected_text>The Whale Optimization Algorithm is a brand new bio inspired optimization algorithm.</corrected_text>
+    </change>
+    <change slide="6" shape_id="4" paragraph_index="7" confidence="0.929" status="applied" source_page="2">
+      <original_text>In (Mohamed, Nasser, Mahmoud and Kamel, 2015), they solved the economical dispatch problem using:</original_text>
+      <corrected_text>In (Mohamed, Nasser, Mahmoud and Kamel, 2017), they solved the economical dispatch problem using:</corrected_text>
+    </change>
+    <change slide="7" shape_id="4" paragraph_index="2" confidence="0.889" status="applied" source_page="2">
+      <original_text>Other work (Singh, Bansal, Gupta and Singh, 2024) in beast cancer diagnosis and detection produced better performance metrics.</original_text>
+      <corrected_text>Other work (Singh, Bansal, Gupta and Singh, 2020) in breast cancer diagnosis and detection produced better performance metrics.</corrected_text>
+    </change>
+    <change slide="9" shape_id="4" paragraph_index="1" confidence="0.966" status="applied" source_page="2">
+      <original_text>Some improvements have been applied to the WOA that aim to prevent premature convergence.</original_text>
+      <corrected_text>Some improvements have been applied to the WOA that aim to prevent the premature convergence.</corrected_text>
+    </change>
+    <change slide="10" shape_id="4" paragraph_index="0" confidence="0.970" status="applied" source_page="2">
+      <original_text>In most recent research work, WOA has been hybridized with other types of algorithms, such as:</original_text>
+      <corrected_text>In most recent research work, the WOA has been hybridized with other types of algorithms, such as:</corrected_text>
+    </change>
+    <change slide="12" shape_id="4" paragraph_index="1" confidence="0.875" status="applied" source_page="3">
+      <original_text>The most usual types of complex networks are:</original_text>
+      <corrected_text>The most usual type of complex networks are:</corrected_text>
+    </change>
+    <change slide="24" shape_id="4" paragraph_index="5" confidence="0.923" status="applied" source_page="5">
+      <original_text>These models build complex networks that can be studied through their structural properties.</original_text>
+      <corrected_text>These models build complex networks which can be studied through their structural properties.</corrected_text>
+    </change>
+    <change slide="25" shape_id="4" paragraph_index="4" confidence="0.970" status="applied" source_page="6">
+      <original_text>Specifically, assignment edges of each individual constrain the search for possible matches in the update process.</original_text>
+      <corrected_text>Specifically, the assignment edges of each individual constrain the search for possible matches in the update process.</corrected_text>
+    </change>
+  </changes>
+</correction_report>
