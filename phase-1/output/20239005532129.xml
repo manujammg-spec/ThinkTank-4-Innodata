@@ -1,0 +1,171 @@
+<?xml version='1.0' encoding='utf-8'?>
+<article source_file="20239005532129.pdf">
+  <front>
+    <title>Whale Optimization Algorithm Guided by Complex Networks</title>
+    <author_affiliation>JOSHUA TRIANA1, CARLOS A DELGADO S 2 and KAREN L. MARTINEZ-MENDOZA 3</author_affiliation>
+    <abstract>
+      <p>The Whale Optimization Algorithm is a brand new bio inspired optimization algorithm. In this work, we propose an alternative using an underlying small-world complex network to guide the whales in the matching selection with other whales in the updating process to find the best possible solution in each iteration instead of a random selection. We perform a comparison between the original Whale Optimization Algorithm with the proposed model in some optimization functions tested. The obtained results are auspicious in terms of fitness convergence. Optimization algorithms guiding small-world networks show favorable results, as suggested by previous research.</p>
+      <p>control theory, Theory of computation ~ Network optimization, Mathematics of computing ～ Mathematical analysis ～ Mathematical optimization ～ Continuous optimization ~ Bio-inspired optimization</p>
+    </abstract>
+    <keywords>Artificial Intelligence, Whale Optimization Algorithm , Network optimization</keywords>
+    <classification>Mathematics Subject Classification (MSC): 05C82, 68T05, 68T20, 90B40.</classification>
+    <classification>Computing Classification System (Ccs) Computing methodologies ～ Computational</classification>
+  </front>
+  <body>
+    <section number="1">
+      <title>EISC, FACULTY OF ENGINEERING</title>
+      <p>UNIVERSIDAD DEL VALLE</p>
+      <p>joshua.triana@correounivalle.edu.co</p>
+    </section>
+    <section number="2">
+      <title>EISC, FACULTY OF ENGINEERING</title>
+      <p>UNIVERSIDAD DEL VALLE STREET 100 NUMBER 00, CALI, COLOMBIA carlos.andres.delgado@correounivalle.edu.co</p>
+    </section>
+    <section number="3">
+      <title>EIQ, FACULTY OF ENGINEERING</title>
+      <p>UNIVERSIDAD DEL VALLE STREET 100 NUMBER 00, CALI, COLOMBIA karen.martinez.mendoza@correounivalle.edu.co</p>
+    </section>
+    <section number="1">
+      <title>Introduction</title>
+      <p>The optimization problems involve the searching for some objective, minimizing the use of resources and satisfying the global constraints of a specific scenario(Neumann and Witt, 2010). Hence, it is necessary to evaluate the entire combinatorial space of solutions, which implies</p>
+      <p>different areas. In (Mohamed, Nasser, Mahmoud and Kamel, 2017) they solved the economical dispatch problem using artificial bee colony algorithm, ant lion algorithm, and dragonfly algorithm. Furthermore, in (Mohammad, Hasheminejad, Vosoughian and Zamini, 2020) the ant colony algorithm is implemented in the K-means algorithm for clustering large data sets improving its performance considerably. Their results showed that the hybrid algorithms had better performance compared to the other methods. Other work(Singh, Bansal, Gupta and Singh, 2020) in breast cancer diagnosis and detection produced better performance metrics.</p>
+      <p>There are some methods to find the optimal points of mathematical functions, such as the</p>
+      <p>ing methods of humpback whales in nature. There are three feeding mechanisms adapted in the WOA: encircling prey, bubble-net attacking method and prey search. The WOA can be widely used because of the small number of parameters and easy implementation. One of the major drawbacks of the WOA is its tendency to converge to locally optimal solutions, and the algorithm stops before finding the actual optimal solution(Yuan, Li, Yang and Zhang, 2021).</p>
+      <p>The WOA by itself has showed the tendency to converge in a local optimal solution. This drawback has been drawn through hybridization with other algorithms showing increased performance metrics. Although many hybridizations have been studied, there are not antecedents working with complex networks. Therefore, this work is focused on combining the wOA with the small-world networks rules and evaluate its performance compared with the unmodified WOA.</p>
+      <p>Some improvements have been applied to the WOA that aim to prevent the premature convergence. In the Web Service Composition (WSC) optimization problem, the WOA was changed into a new algorithm using aggregation potential energy and logarithmic convergence factor, which leaded to better optimization ability and convergence speed than other swarm intelligence algorithms(Teng, Luo, Zheng and Zhang, 2022).</p>
+      <p>In the cloud computing scheduling efficiency problem (aiming to reduce the cost, time and machine load in scheduling cloud computing tasks), an improvement of wOA comprised using the inertial weight strategy in the optimal individual search, which resulted in better performance compared to the original wOA, the ant colony algorithm and the particle swarm algorithm (PSA)(Jia, Li and Shi, 2021).</p>
+      <p>Researchers have found that hybrid algorithms can perform better than each by itself, in terms of convergence speed and solution accuracy. In most recent research work, the WOA has been hybridized with other types of algorithms such as the PSA(Yuan et al., 2021), the spherical search (SS)(Shi, Yu, Lee, Todo and Gao, 2020) and Grey Wolf Optimization (GWO)(Mohamed et al., 2017). Moreover, some of these hybridizations, namely WOA-GwO, have been used to tune the parameters in a swarm intelligence-based metaheuristic classifier for support vector</p>
+      <p>than the individual algorithms.</p>
+      <p>One strategy to improve the efficiency of the optimization algorithms is to use a complex network in their behaviour. Complex networks are present in many real-world networks. In biology, complex networks can represent molecules, cells, organisms or entire species. Other systems include computer, technological, brain, climate, and social networks(Rehman, Paul, Rehman, Amin, Asif and Rahmatov, 2020). A complex network can be represented as graphs in which relationships are shown as links between its nodes. The most important property of these types of networks is a high skewed distribution for the representation of each node and its number of connections or connection degree. The most usual type of complex networks are scale-free and small-world networks. Usually, their distribution follows a power-law distribution that also contributes to a high clustering coefficient(Lu, Chen, Ogorzalek and Trajkovic, 2013).</p>
+      <p>The complex network has been used to control some parameters of the original evolutionary algorithm such as mutation rate, population size, reproduction methods, selection of the individual from the Mating pool, among others(Madrid, Guerrero and Banos, 2020). Studies have also been conducted on improvements to the generation of the shortest path between nodes by using optimization algorithms, such as optimization by ant colony(Sawai, 2012).</p>
+      <p>According the potentiality of the complex networks as a strategy to improvement the optimization algorithms, we propose an integration between them and the WOA algorithm based on small-world networks such as some previous research applied to evolutionary computation algorithm (Triana, Victor and Garcia, 2020a; Triana, Victor and Garcia, 2020b; Triana, Victor and Solarte, 2022), the idea is to find the solution using a set of random solutions called population, this population change based on the WOA rules, but we select the best solution considering the node with highest degree in the network.</p>
+      <p>In the second section we present the mathematical model of the WOA algorithm, in the third section we apply our method to integrate complex networks and WOA, in the fourth section we perform the tests in different classical optimization functions and in the fifth section we discuss the results. Finally, we do the conclusions and future work arising from this work.</p>
+    </section>
+    <section number="2">
+      <title>The Whale Optimization Algorithm (WOA)</title>
+      <p>According to their authors(Mirjalili and Lewis, 2016), WOA is an optimization algorithm based on meta-heuristics inspired by whales' social behaviour. These animals have a hunting method that comprises creating bubbles around an ascending spiral from the deep to surface of the sea, according to the figure 1</p>
+      <caption>Figure 1: Bubble-net feeding behavior of humpback whales. Source (Mirjalili and Lewis, 2016)</caption>
+      <p>The idea of the algorithm is from a population of whales of random solutions find the best solution using the strategies to get their preys.</p>
+    </section>
+    <section number="2.1">
+      <title>Mathematical model</title>
+      <p>The mathematical model of the WOA considers the encircling prey and the bubble-net attack in order to find the prey or the optimum solution to a problem.</p>
+    </section>
+    <section number="2.1.1">
+      <title>Encircling prey</title>
+      <p>The algorithm starts with a population of whales in random positions into the solutions space, each whale represents a feasible solution. The aim is to select the best solution X* as the closest to the optimum according to a fitness function. At each iteration the algorithm updates</p>
+      <p>the population as follows:</p>
+      <equation label="2.1">= [. x*(t) -(t)</equation>
+      <equation label="2.2">(t + 1) = X(t) - .</equation>
+      <p>X* is the current best solution. The vectors A and depend of a vector that decreases linearly from 2 to 0 and is a random vector from an uniform distribution U(0, 1).</p>
+      <equation label="2.3">=2.-</equation>
+      <equation label="2.4" />
+    </section>
+    <section number="2.1.2">
+      <title>Bubble-net attack</title>
+      <p>The mathematical model of the bubble-net behaviour has two steps:</p>
+      <p>are executed. The consequence is that A has random values in the interval [-a, a],</p>
+      <p>hence the new position of a search agent can be defined between the current position and the current best agent.</p>
+      <p>2. Spiral updating position: The equation that describes the spiral movement as follows:</p>
+      <p>X(t + 1) = . ebl . cos(2元l) +X*(t) (2.5) Where = [X*(t) - X(t)I indicates la distance between the actual and best solution.</p>
+      <p>b is a constant that describes the the shape of the spiral and l is a random number in [-1, 1].</p>
+      <p>Because this model has two different behaviours, it is introduced a probability p to update the position during the searching of the optimum solution as follows:</p>
+      <p>「X*(t) -A.</p>
+      <equation label="2.6">if p &lt; 0.5</equation>
+    </section>
+    <section number="2.2">
+      <title>Exploration phase</title>
+      <p>The variation of the vector A is useful for exploring the whole of the searching space providing</p>
+      <p>a random searching. This vector is in a distribution U(O, 1) allowing a global search avoiding the local optima. The idea is to select a random whale X, and update the current population considering the distance D.</p>
+      <equation label="2.7">=.x-</equation>
+      <equation label="2.8">X(t+1) =x, - .</equation>
+    </section>
+    <section number="3">
+      <title>Methodology</title>
+      <p>Roman and Roman, 2011; Sheng, Chen and Wang, 2016) suggest some non-trivial relationships between agents. These works do not have an implementation and suggest an approach, which is that parent/child relationships are viewed as a network initially, and then links are created through a model that comprises creating a new individual and connecting it to matching nodes.</p>
+      <p>These models build complex networks which can be studied through their structural properties. In WAO the whales are independent and unrelated to each other, consequently the objective of this research is to propose a strategy to build a complex network during algorithm iterations and seek to improve the performance of the traditional algorithm.</p>
+      <p>network to update its current state. In the traditional approach, each agent selects a random</p>
+      <p>erated and each agent in the population is randomly assigned to a node. Finally, each agent selects one of the neighbors of its assigned node in the small-world network for the update process.</p>
+      <p>We address the analysis of the topology and properties of the complex network generated from the mapping of the individual selection process for whale mating within WAO to discover communities, similarities between individuals, etc. Specifically the assignment edges of each</p>
+      <p>Algorithm 1 Pseudocode of proposed method during whale optimization algorithm Initialization of the whales population Initialization of a small-world network Allocation of each whale to a random node in the small-world network Initialization of variables a, A, C, I and p Fitness calculation of each agent in population X* ← agent with best fitness while it &lt; Maxlterations do for each agent do if p &lt; 0.5 then: if |Al &lt; 1 then: Update the position of the current search agent by the equation (1) else if |Al ≥ 1 then: X_rand &lt; neighbour of current agent with best fitness Update the position of the current search agent by the equation (3) end if else if p &gt;= 0.5 then: Update the position of the current search agent by the equation (2) end if end for Fitness calculation of each agent in population again Update X* if a better solution is found it ←it+1 Update variables a, A, C, I and p end while return X*</p>
+      <p>The process 1 consists of generating a population of whales with random values and then creating a small-world network with the same number of nodes as the number of whales. A random association of a whale with a node in the network is performed, where each solution</p>
+      <p>selection of partners during the update process is done through the small-world network and as each whale is updated or not at each step, the network will be the same and always have</p>
+      <p>the small-world network topology.</p>
+      <p>Using the same static network may result in premature convergence, hence a rewiring process was added to the algorithm in the same form as the original model small-world network (Watts and Strogatz, 1998). An edge of a node X leading to another node X' may change to another node X" with a certain probability. At each iteration, the network may change some edges adding variability to the selection of pairs in the update process. As explained above, each node can select any neighbor, but according to previous research(Triana et al., 2020a; Triana et al., 2020b; Triana et al., 2022) it is recommended to select the neighbor with the highest fitness, also called SWBest selection.</p>
+      <p>In (Triana et al., 2020a; Triana et al., 2020b; Triana et al., 2022) were proposed a variation to the evolutionary computation technique using an underlying small-world complex network. In this paper, we propose to adapt the model to solve WAO, another well-known optimization technique, and analyze the effectiveness of the last solution found.</p>
+    </section>
+    <section number="4">
+      <title>Results</title>
+      <p>These optimization functions(Back, 1996) were selected to test both the traditional strategy</p>
+      <p>and our proposal.</p>
+      <p>1. Bukin function N.6</p>
+      <equation label="4.1">‘lo10'lz10'00= ()f</equation>
+      <p>2. Schaffer function N. 2</p>
+      <p>sin2</p>
+      <equation label="4.2">f(α, y) = 0.5 +</equation>
+      <p>-100 ≤,y≤100</p>
+      <p>[1 + 0.001 (α2 + y2)]2</p>
+      <p>3. Matyas function</p>
+      <equation label="4.3">f(α, y) = 0.26 (α2 +y2) - 0.48cy, -10 ≤ , y ≤ 10</equation>
+      <p>4. Three-hump camel function</p>
+      <p>+ ay +y², -5≤,y 5</p>
+      <p>f(c, y) = 2r² - 1.05α4</p>
+      <equation label="4.4">26</equation>
+      <p>The relevant parameters for the experiments are:</p>
+      <p>• Max iterations : 50</p>
+      <p>• Number of runs : 50</p>
+      <p>: Dimension size: 2</p>
+      <p>: Rewiring probability : 0.35</p>
+      <p>In each experiment, 50 iterations were made. The results are the averages of 50 experiments in each iteration. The traditional and the proposal strategy of Whale Algorithm Optimization were executed for each optimization function.</p>
+      <caption>Figure 2: Average performance comparison between traditional and proposal strategy in ex-</caption>
+      <p>periments</p>
+      <p>In Figure 2, a comparison of each optimization function solved with WOA traditional strategy is confronted with the proposed small-world network in this research. As expected from the previous research, regardless of optimization algorithms following underlying complex networks (Madrid et al., 2020; Triana et al., 2020a; Triana et al., 2020b; Triana et al., 2022), our results are promising.</p>
+      <p>The proposal strategy using a complex network to guide the matching process of agents in Whale Algorithm Optimization show better fitness results than traditional strategy in Schaffer, Hump and Matyas functions. These optimization functions aim to find values of α and y such</p>
+      <p>As shown in the results obtained with the Bukin function, the proposal strategy get close values</p>
+      <p>networks is not always a better alternative than the traditional model, as discussed in a previous research (Triana et al., 2022).</p>
+      <p>Source code of all experiments are in this repository: https://github.com/jodatm/wao_complex_network</p>
+    </section>
+    <section number="5">
+      <title>Discussion</title>
+      <p>It is possible to improve the selection of the best whale in the WOA using an underlying small-</p>
+      <p>strategy can be applied to optimization algorithms that have a population of agents searching for the optimal solution.</p>
+      <p>According to previous literature (Triana et al., 2022; Triana et al., 2020a; Triana et al., 2020b; Triana et al., 2022), the complex networks can enhance the convergence speed of the optimization algorithm. The selection of the best agent considerate a non-trivial relationship between individuals, instead of a random selection, which allows the algorithm to converge faster.</p>
+      <p>The Whale Optimization Algorithm has been solved with some alternatives (Yuan et al., 2021; Shi et al., 2020; Mohamed et al., 2017; Singh et al., 2020) (Zitzler and Thiele, 1999; Zhang and Li, 20o7). Some of these alternatives may be better overall than our proposed. The results points the proposed model as an encouraging alternative to the basic WOA but cannot be said as the best possible alternative.</p>
+      <p>Future works may involve testing the proposed model to other more complex optimization problems. Another research may involve the implementation of other complex networks types such as the scale-free. Finally, we propose to make other comparisons of the proposed model with other alternatives to the traditional WOA.</p>
+      <p>Acknowledgment</p>
+      <p>This work was supported by the EISC and EIQ of the faculty of engineering, Universidad del Valle</p>
+      <p>Back, T. 1996. Summary and outlook, Evolutionary Algorithms in Theory and Practice, Oxford University Press.</p>
+      <p>Jia, L., Li, K. and Shi, X. 2021. Cloud computing task scheduling model based on improved whale optimization algorithm, Wireless Communications and Mobile Computing 2021: 113. URL: https://doi.org/10.1155/2021/4888154</p>
+      <p>Lu, J., Chen, G., Ogorzalek, M. J. and Trajkovic, L. 2013. Theory and applications of complex networks: Advances and challenges, 2013 IEEE International Symposium on Circuits and Systems (ISCAS2013), IEEE. URL: https://doi.org/10.1109/iscas.2013.6572335</p>
+      <p>Madrid, J. T., Guerrero, V. B. and Banos, A. G. 2020. Sistema de control para computacion evolutiva basado en redes complejas, Investigacion e Innovacion en Ingenierias 8(2): 169183.</p>
+      <p>URL: https:/doi.org/10.17081/invinno.8.2.3752</p>
+      <p>Mirjalili, S. and Lewis, A. 2016. The whale optimization algorithm, Advances in Engineering</p>
+      <p>Software 95: 51-67.</p>
+      <p>Mohamed, F. A., Nasser, M. A., Mahmoud, K. and Kamel, S. 2o17. Accurate economic dis patch solution using hybrid whale-wolf optimization method, 2017 Nineteenth International Middle East Power Systems Conference (MEPCON), IEEE. URL: https://doi.org/10.1109/mepcon.2017.8301290</p>
+      <p>Mohammad, S., Hasheminejad, H., Vosoughian, M. and Zamini, M. 2020. Artificial bee colony for clustering, International Journal of Artificial Intelligence 18(2): 51-73.</p>
+      <p>Neumann, F. and Witt, C. 2010. Combinatorial optimization and computational complexity,</p>
+      <p>19. URL: https://doi.org/10.1007/978-3-642-16544-3_2</p>
+      <p>Rehman, A., Paul, A., Rehman, A. U., Amin, F., Asif, R. M. and Rahmatov, N. 2020. An efficient friendship selection mechanism for an individual's small world in social internet of things, 2020 International Conference on Engineering and Emerging Technologies (ICEET), IEEE. URL: https:/doi.org/10.1109/iceet48479.2020.9048234</p>
+      <p>Sawai, H. 2012. Reorganizing a new generation airline network based on an ant-colony optimization-inspired small-world network, 2012 IEEE Congress on Evolutionary Computation, IEEE. URL: https://doi.org/10.1109/cec.2012.6256125</p>
+      <p>algorithm, IEEE Trustcom/BigDataSE/ISPA p. 2221-2226.</p>
+      <p>Shi, J., Yu, J., Lee, C., Todo, Y. and Gao, S. 2020. A hybrid spherical search and whale optimization algorithm, 2020 13th International Symposium on Computational Intelligence and Design (ISCID), IEEE. URL: https://doi.org/10.1109/iscid51228.2020.00017</p>
+      <p>Singh, I., Bansal, R., Gupta, A. and Singh, A. 2020. A hybrid grey wolf-whale optimization algorithm for optimizing SvM in breast cancer diagnosis, 2020 Sixth International Conference on Parallel, Distributed and Grid Computing (PDGC), IEEE.</p>
+      <p>Storn, R. and Price, K. 1997. Differential evolution-a simple and efficient heuristic for global</p>
+      <p>Teng, X., Luo, Y., Zheng, T. and Zhang, X. 2022. An improved whale optimization algorithm</p>
+      <p>Communications and Mobile Computing 2022: 1-13. URL: https://doi.org/10.1155/2022/9741278</p>
+      <p>Triana, J., Victor, B. and Garcia, A. 2o20a. Sistema de control para computacion evolutiva basado en redes complejas, Investigacion e Innovacion en Ingenierias, Barranquilla, Colombia .</p>
+      <p>Triana, J., Victor, B. and Garcia, A. 2020b. Traveling salesman problem solving using evolution-</p>
+      <p>pp. 101-112.</p>
+      <p>Triana, J., Victor, B. and Solarte, O. 2022. Knapsack problem solving using evolutionary algorithms guided by complex networks, International Journal of Artificial Intelligence pp. 136146.</p>
+      <p>Watts, D. and Strogatz, S. 1998. Collective dynamics of ‘small-world' networks, Nature p. 440-44.</p>
+      <p>Yuan, Z., Li, J., Yang, H. and Zhang, B. 2021. A hybrid whale optimization and particle swarm optimization algorithm, 2021 IEEE International Conference on Progress in Informatics and Computing (PIC), IEEE. URL: https://doi.0rg/10.1109/pic53636.2021.9687017</p>
+      <p>Zelinka, I. 2004. Soma - self-organizing migrating algorithm, Springer Berlin Heidelberg</p>
+      <p>p. 167-217.</p>
+      <p>Zelinka, 1. 2011. Investigation on relationship between complex networks and evolutionary algorithms dynamics, A/P Conference Proceedings pp. 1011-1014.</p>
+      <p>Zelinka, I., Davendra, D., Roman, S. and Roman, J. 2011. Do evolutionary algorithm dynamics create complex network structures?, Complex Systems p. 127-140.</p>
+      <p>position, IEEE Transactions on Evolutionary Computation pp. 712-731.</p>
+      <p>Zitzler, E. and Thiele, L. 1999. Multiobjective evolutionary algorithms: A comparative case study and the strength pareto approach, IEEE Transactions on Evolutionary Computation pp. 257-271.</p>
+    </section>
+  </body>
+  <back />
+</article>
